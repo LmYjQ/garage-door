@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>分节式车库门 · 3D 机械仿真</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%}body{margin:0;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 50% 40%,#fcfcfa,#e0e3e4);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--ink:#21252a;--muted:#74797f;--line:#222c361a;--glass:#ffffffeb;--accent:#ef6128;--hover:#888d9418;--shadow:0 8px 26px #302b210c,0 2px 5px #302b2109;user-select:none}
+body.night{--glass:#24282ef2;--ink:#f6f6f4;--line:#ffffff20;--muted:#b2b7c0;--hover:#ffffff15;background:radial-gradient(ellipse at 48% 48%,#3d434e,#11171e)}
+#scene{position:absolute;inset:0;display:block;cursor:grab;touch-action:none}#scene:active{cursor:grabbing}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-weight:550;border:0;padding:0;color:inherit;background:transparent;border-radius:12px;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .18s,color .18s,transform .18s}
+button:hover{background:var(--hover)}button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid #f28a54;outline-offset:2px}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header,.tools,.views,.controls,.dock,.progress,.badge,.head,.row,.hints,.label{display:flex;align-items:center}
+header{position:fixed;top:30px;left:36px;gap:15px;pointer-events:none}h1{font-size:22px;letter-spacing:1px;font-weight:650;margin:0 0 4px;line-height:1.2}
+small{font:600 10px/1.2 Arial;letter-spacing:1.78px;color:var(--muted);display:block}
+.logo{width:45px;height:45px;border-radius:13px;background:#ee6027;color:white;display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff50,0 3px 8px #a04d1721}
+.logo svg{width:31px;height:31px;stroke-width:1.7}
+.tools{position:fixed;top:30px;right:36px;gap:9px}
+.glass,.tools button,.label{box-shadow:var(--shadow);background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px)}
+.tools button,.views button{width:43px;height:43px;position:relative}.tools button{border-radius:50%}.tools button:hover{color:var(--accent)}
+[data-tip]:after{content:attr(data-tip);position:absolute;pointer-events:none;opacity:0;transition:opacity .15s;background:#22272de8;color:white;font:500 12px/1.2 "PingFang SC",sans-serif;white-space:nowrap;padding:8px 11px;border-radius:7px;z-index:6}
+.tools [data-tip]:after{top:51px;right:0}.views [data-tip]:after{right:54px}.dock [data-tip]:after{bottom:59px}
+@media(hover:hover){[data-tip]:hover:after{opacity:1;transition-delay:.3s}}
+.views{position:fixed;flex-direction:column;right:36px;top:48%;transform:translateY(-50%);gap:5px;padding:6px;border-radius:18px}
+.views button.selected,.xray{color:var(--accent);background:#f5763821}
+.views hr{border:0;width:28px;height:1px;background:var(--line);margin:2px}
+.controls{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);border-radius:23px;padding:12px;gap:18px}
+.progress{min-width:151px;align-items:stretch;flex-direction:column;gap:4px;margin:0 4px 0 12px}
+.badge{gap:7px;font-size:13px;font-weight:550}.dot{height:7px;width:7px;background:#45a87e;border-radius:100%}.busy .dot{background:var(--accent)}
+#percent{font:600 14px/1.3 ui-monospace,monospace;margin-left:auto}
+input{display:block;appearance:none;margin:0;height:14px;width:100%;background:transparent;cursor:pointer;touch-action:none}
+input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--p,0%),#888e9644 var(--p,0%));height:4px;border-radius:4px}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:100%;background:var(--accent);margin-top:-4px;box-shadow:0 1px 3px #66330b33}
+input::-moz-range-thumb{background:var(--accent);width:12px;height:12px;border:none;border-radius:100%}
+.divider{height:34px;width:1px;background:var(--line);flex-shrink:0}.dock{gap:6px;font-size:15px}.dock button{height:52px;padding:0 18px;position:relative;border-radius:14px}
+.dock .primary{background:var(--accent);color:white;box-shadow:0 3px 7px #eb692429}.dock .primary:hover{background:#e8541c}.dock .divider{margin:0 4px}
+#stop{background:var(--hover);width:52px;padding:0}#stop:hover{background:#888e9633}
+.hints{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;gap:8px;color:var(--muted);letter-spacing:.3px;pointer-events:none}
+.hints svg{width:14px;height:14px}.hints b{margin:0 5px;font-weight:400;opacity:.5}
+#pins{position:fixed;inset:0;pointer-events:none}.label{position:absolute;pointer-events:auto;font-size:13px;border-radius:9px;padding:8px 12px;z-index:2;gap:7px}.label:hover{color:var(--accent);background:var(--glass)}
+.label:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#lines{position:absolute;width:100%;height:100%;stroke:var(--accent);stroke-width:1.25}
+#card{position:fixed;bottom:135px;left:30px;width:282px;border-radius:16px;padding:19px}
+#metric{font-size:12px;color:var(--muted);padding:12px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}#return{color:var(--accent);font-size:13px;margin-top:12px}#card h3,dialog h2{margin:0;font-size:17px}#card p,dialog p{color:var(--muted);line-height:1.75;font-size:13px;margin:9px 0 0}
+.head{justify-content:space-between}.head button{width:28px;height:28px}dialog{border:1px solid var(--line);color:var(--ink);background:var(--glass);max-width:min(415px,90vw);border-radius:22px;padding:25px}dialog::backdrop{background:#12171d48;backdrop-filter:blur(5px)}
+.row{padding:12px 0;font-size:14px;justify-content:space-between;border-bottom:1px solid var(--line)}kbd{font:500 13px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--muted);padding:4px 9px;border:1px solid var(--line);border-radius:6px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#f2f2ef;color:#545557;font-size:14px;z-index:10} [hidden]{display:none!important}
+@media(max-width:900px),(max-height:600px){
+header{top:18px;left:19px;gap:10px}.logo{width:38px;height:38px;border-radius:11px}.logo svg{width:26px;height:26px}h1{font-size:18px}small{font-size:8px;letter-spacing:1.2px}
+.tools{top:18px;right:18px;gap:5px}.views{right:16px;gap:2px;padding:4px}.views button,.tools button{height:37px;width:37px}
+.controls{padding:8px;gap:10px;border-radius:18px}.progress{min-width:117px;width:117px}.dock{gap:3px;font-size:14px}.dock button{padding:0 13px;height:44px;gap:6px}#stop{width:44px}.label{font-size:12px;padding:6px 8px}
+}
+@media(max-width:640px){
+header{left:12px}.tools button{width:32px;height:32px}.logo{display:none}.tools{right:10px}
+.controls{width:min(94vw,405px);flex-direction:column;bottom:18px;gap:4px;padding:9px}.controls>.divider,.hints{display:none}.progress{width:100%;padding:0 7px;margin:0;flex-direction:row;gap:14px;align-items:center;height:28px}.badge{white-space:nowrap;font-size:12px}#percent{margin-left:6px;font-size:12px}
+.dock{width:100%;justify-content:space-between}.dock button{padding:0 8px;gap:4px;font-size:13px}#stop{width:35px}
+.views{flex-direction:row;right:50%;transform:translateX(50%);top:auto;bottom:128px;border-radius:15px;gap:6px}.views hr{width:1px;height:22px}
+#card{bottom:181px;left:4vw;width:92vw;padding:12px}#metric{display:inline-block;border:none;padding:5px 0 0}#return{float:right;margin-top:6px}#card p{margin-top:3px}.label{font-size:10px;padding:5px;gap:4px}.label:before{display:none}
+}
+@media(max-height:530px){.controls{bottom:8px}.hints{display:none}.views{top:49%}#card{bottom:75px}}
+.keepers{position:fixed;left:36px;top:94px;display:flex;gap:3px;border-radius:14px;padding:4px}.species{font-size:13px;padding:9px 14px;border-radius:10px}.species[aria-pressed=true]{background:var(--ink);color:var(--glass)}
+@media(max-width:900px){.keepers{left:15px;top:67px}.species{font-size:12px;padding:7px 11px}}
+</style></head>
+<body>
+<canvas id="scene" aria-label="三维车库门，可拖动旋转和缩放"></canvas>
+<header><div class="logo"><svg viewBox="0 0 28 28"><path d="M3 23V9l11-5 11 5v14M7 23v-12h14v12M7 15h14M7 19h14M7 23h14"/></svg></div><div><h1>分节式车库门</h1><small>SECTIONAL GARAGE DOOR</small></div></header>
+<nav class="keepers glass" aria-label="选择开门员"><button class="species" aria-pressed="true">熊猫</button><button class="species" aria-pressed="false">卡皮巴拉</button></nav>
+<div id="pins" hidden><svg id="lines"></svg></div>
+<nav class="tools"><button id="sound" data-tip="静音" aria-pressed="true"></button><button id="light" data-tip="切换昼夜"></button><button id="full" data-tip="全屏"></button><button id="help" data-tip="操作说明"></button></nav>
+<nav class="views glass" aria-label="视角"><button data-view="home" data-tip="立体视角" class="selected"></button><button data-view="car" data-tip="开门看车 · Model 3"></button><button data-view="front" data-tip="正面视角"></button><button data-view="back" data-tip="车库内部"></button><button data-view="top" data-tip="顶部传动"></button><hr><button id="reset" data-tip="复位视角 · R"></button></nav>
+<div class="controls glass">
+<div class="progress"><div class="badge"><i class="dot"></i><span id="status" aria-live="polite">已关闭</span><span id="percent">0%</span></div><input type="range" min="0" max="1000" value="0" aria-label="开门进度"></div>
+<div class="divider"></div><div class="dock">
+<button id="up" class="primary" data-tip="↑ 键">开门</button><button id="stop" data-tip="暂停 / 继续 · 空格"></button><button id="down" data-tip="↓ 键">关门</button><div class="divider"></div><button id="xray" data-tip="切换透视 · X">结构透视</button></div>
+</div>
+<div class="hints"><i id="mouse"></i>拖动旋转<b>·</b>滚轮缩放<b>·</b>↑ ↓ 开关门<b>·</b>空格暂停</div>
+<aside class="glass" id="card" hidden><div class="head"><h3></h3><button id="dismiss" aria-label="关闭详情"></button></div><p></p><div id="metric"></div><button id="return">返回全景</button></aside>
+<dialog><div class="head"><h2>操作说明</h2><button id="close" aria-label="关闭"></button></div>
+<div class="row">开门 / 关门 <kbd>↑ / ↓</kbd></div><div class="row">暂停 / 继续 <kbd>空格</kbd></div><div class="row">结构透视 <kbd>X</kbd></div><div class="row">旋转 / 缩放 <kbd>拖动 / 滚轮或双指</kbd></div><div class="row">平移 / 复位视角 <kbd>右键拖动 / R</kbd></div>
+<p>拖动进度条可逐段观察门板如何转弯。打开结构透视后，点击部件名称可拉近查看工作原理。切换到车库内部视角可看到背面的铰链和加强筋。</p></dialog>
+<div id="loading">正在加载三维模型…</div><script>/*APP*/</script>
+</body></html>

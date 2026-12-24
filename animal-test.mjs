@@ -1,0 +1,20 @@
+import {chromium} from 'playwright-core'
+const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+try{
+const p=await b.newPage({viewport:{width:1280,height:800}})
+p.on('pageerror',console.error)
+await p.goto(new URL('index.html',import.meta.url).href)
+const snap=async n=>p.screenshot({path:'/private/tmp/pet'+n+'.png'})
+await snap(0)
+await p.click('.species:last-child')
+await snap(1)
+await p.keyboard.press('ArrowUp')
+await p.waitForFunction(()=>document.querySelector('#status').innerText==='开启中',null,{timeout:12000})
+await snap(2)
+await p.waitForFunction(()=>document.querySelector('#percent').innerText==='100%',null,{timeout:24000})
+await snap(3)
+await p.click('.species:first-child')
+await p.click('#down')
+await p.waitForFunction(()=>document.querySelector('#status').innerText==='关闭中',null,{timeout:12000})
+await snap(4)
+}finally{await b.close()}

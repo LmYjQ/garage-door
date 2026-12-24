@@ -1,0 +1,20 @@
+{
+  "name": "garage-door",
+  "version": "1.0.0",
+  "description": "交互式分节车库门",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "https://registry.npmjs.org/three/-/three-0.187.0.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz"
+  },
+  "type": "module"
+}
